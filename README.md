@@ -59,6 +59,10 @@ Looking to avoid another extension by an unknown developer (who can always chang
 
 - Cannot unsuspend internal pages in Firefox, due to [the following issue](https://bugzilla.mozilla.org/show_bug.cgi?id=1269456).
 
+## Releases and verifying them
+
+Store releases are built and published by GitHub Actions straight from this repository, and the exact packages are attached to each [GitHub release](https://github.com/VehpuS/simple-cross-browser-suspender/releases). See [PUBLISHING.md](PUBLISHING.md) for how to release and how to check that a store's package matches the source.
+
 ## Manual Installation (running from source)
 
 ### Chrome

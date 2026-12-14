@@ -1,0 +1,42 @@
+# Builds the store packages on every push and pull request, checks the build
+# is reproducible, and lints the Firefox package with Mozilla's web-ext.
+# No secrets are used here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # build.sh reads commit times for reproducible zips
+          persist-credentials: false
+
+      - name: Build packages
+        run: scripts/build.sh
+
+      - name: Check the build is reproducible
+        run: |
+          mv dist dist-first
+          scripts/build.sh > /dev/null
+          diff dist-first/SHA256SUMS dist/SHA256SUMS
+          rm -rf dist-first
+
+      - name: Lint Firefox package (web-ext)
+        run: |
+          src="$(mktemp -d)"
+          unzip -q dist/simple-suspender-firefox-*.zip -d "$src"
+          npx --yes web-ext@10.10.0 lint --source-dir "$src"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist/
