@@ -42,16 +42,13 @@ Looking to avoid another extension by an unknown developer (who can always chang
     const suspendPrefix = "https://localhost:0/#";
     const toggleSuspendUrl = (pageUrl) =>
       pageUrl.startsWith(suspendPrefix)
-        ? pageUrl.slice(suspendPrefix.length)
+        ? pageUrl.replace(suspendPrefix, "")
         : `${suspendPrefix}${pageUrl}`;
-
-    const api = globalThis.browser ?? globalThis.chrome;
-    const action = api.action ?? api.browserAction;
-    action.onClicked.addListener((tab) => {
-      if (tab.url) {
-        api.tabs.update(tab.id, { url: toggleSuspendUrl(tab.url) });
-      }
-    });
+    if (browser) {
+      browser.browserAction.onClicked.addListener((tab) => {
+        browser.tabs.update(tab.id, { url: toggleSuspendUrl(tab.url) });
+      });
+    }
     ```
 
 - The API I'm using doesn't require running Javascript code on the web page in the tab - just to get a page's URL. This makes the abuse potential minimal, and is reflected in the extensions limited permissions.
@@ -62,8 +59,6 @@ Looking to avoid another extension by an unknown developer (who can always chang
 
 - `manifest-v3/` - the build for Chrome and Edge.
 - `manifest-v2/` - the build for Firefox.
-
-Both folders contain the same `background.js`; only the manifests differ.
 
 ## Known issues
 
