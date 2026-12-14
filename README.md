@@ -9,7 +9,7 @@
 
 ## Summary
 
-A cross-browser extension to suspend inactive / unused tabs by "hiding" them behind a static, generic browser error page. Basically to suspend https://moshe-gr.com, it will be redirected to http://localhost:0/#https://www.moshe-gr.com (try it ;) ).
+A cross-browser extension to suspend inactive / unused tabs by "hiding" them behind a static, generic browser error page. Basically to suspend https://moshe-gr.com, it will be redirected to https://localhost:0/#https://www.moshe-gr.com (try it ;) ).
 
 ## Store Links
 - [Chrome](https://chrome.google.com/webstore/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak)
@@ -42,18 +42,28 @@ Looking to avoid another extension by an unknown developer (who can always chang
     const suspendPrefix = "https://localhost:0/#";
     const toggleSuspendUrl = (pageUrl) =>
       pageUrl.startsWith(suspendPrefix)
-        ? pageUrl.replace(suspendPrefix, "")
+        ? pageUrl.slice(suspendPrefix.length)
         : `${suspendPrefix}${pageUrl}`;
-    if (browser) {
-      browser.browserAction.onClicked.addListener((tab) => {
-        browser.tabs.update(tab.id, { url: toggleSuspendUrl(tab.url) });
-      });
-    }
+
+    const api = globalThis.browser ?? globalThis.chrome;
+    const action = api.action ?? api.browserAction;
+    action.onClicked.addListener((tab) => {
+      if (tab.url) {
+        api.tabs.update(tab.id, { url: toggleSuspendUrl(tab.url) });
+      }
+    });
     ```
 
 - The API I'm using doesn't require running Javascript code on the web page in the tab - just to get a page's URL. This makes the abuse potential minimal, and is reflected in the extensions limited permissions.
 
 - Advanced features, if/when added, will be "opt in" via a separate installation (on stores if / when I upload them) and branch (or possibly repository) - to always provide a stable, simple, and secure base version.
+
+## Folder layout
+
+- `manifest-v3/` - the build for Chrome and Edge.
+- `manifest-v2/` - the build for Firefox.
+
+Both folders contain the same `background.js`; only the manifests differ.
 
 ## Known issues
 
@@ -70,7 +80,7 @@ Looking to avoid another extension by an unknown developer (who can always chang
 3. Toggle on Developer Mode (top right corner).
    <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/chrome_dev_mode_toggle.png" />
 
-4. Load the unpacked extension from the manifest-v3 folder (manifest-v2 will work too for now).
+4. Load the unpacked extension from the manifest-v3 folder (Chrome no longer runs Manifest V2 extensions).
    <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/chrome_load_unpacked_button.png" />
 
 ### Edge
@@ -82,7 +92,7 @@ Looking to avoid another extension by an unknown developer (who can always chang
 3. Toggle on Developer Mode (top right corner).
    <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/edge_dev_mode_toggle.png" />
 
-4. Load the unpacked extension from the manifest-v3 folder (manifest-v2 will work too for now).
+4. Load the unpacked extension from the manifest-v3 folder (Edge is retiring Manifest V2 extensions).
    <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/edge_load_unpacked_button.png" />
 
 ### Firefox
@@ -99,7 +109,7 @@ Looking to avoid another extension by an unknown developer (who can always chang
          <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/mozilla_tools_for_extensions.png" />
          <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/mozilla_debug_add_ons.png" />
 
-3. Press "Load Temporary Add-on..." and select the manifest-v2 folder (Mozilla doesn't support manifest-v3 at the time [July 2021]).
+3. Press "Load Temporary Add-on..." and select the `manifest.json` file in the manifest-v2 folder. Firefox still fully supports Manifest V2, and the Firefox build declares that it collects no data (`data_collection_permissions: none`).
    <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/mozilla_load_temp_add_on.png" />
 
 ## Resources for Potentially Relevant APIs
