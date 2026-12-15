@@ -49,10 +49,10 @@ every release wait for your click before anything is sent to that store.
 
 | Secret | Where to get it |
 | --- | --- |
-| `CWS_PUBLISHER_ID` | Developer Dashboard > Account (publisher ID) |
-| `CWS_CLIENT_ID` | Google Cloud console: enable the *Chrome Web Store API*, then create an OAuth client ID (type *Desktop app*) |
+| `CWS_PUBLISHER_ID` | [Developer Dashboard](https://chrome.google.com/webstore/devconsole) > Account (publisher ID) |
+| `CWS_CLIENT_ID` | Google Cloud console: enable the *Chrome Web Store API*, then create an OAuth client ID of type *Web application* with redirect URI `https://developers.google.com/oauthplayground` |
 | `CWS_CLIENT_SECRET` | Same OAuth client |
-| `CWS_REFRESH_TOKEN` | Generated once with the client above and the `https://www.googleapis.com/auth/chromewebstore` scope, following [Use the Chrome Web Store API](https://developer.chrome.com/docs/webstore/using-api). Publish the OAuth consent screen to *In production*, or the token expires after 7 days. |
+| `CWS_REFRESH_TOKEN` | [OAuth Playground](https://developers.google.com/oauthplayground): gear icon > *Use your own OAuth credentials* (paste the client above), authorize scope `https://www.googleapis.com/auth/chromewebstore` with the publisher account, then *Exchange authorization code for tokens*. Publish the OAuth consent screen to *In production*, or the token expires after 7 days. |
 
 The extension ID (`foejeakhjndjjodhmcieiihikcdpciak`) is public and set in the workflow.
 
