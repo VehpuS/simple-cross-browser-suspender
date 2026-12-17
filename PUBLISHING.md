@@ -37,6 +37,13 @@ To retry one store (e.g. after fixing an expired key), open
 **Actions > Release > Run workflow**, pick the tag, and set `stores` to just
 that store, e.g. `edge`.
 
+Chrome and Edge refuse a new submission while the previous one is still in
+review (AMO just queues it). Either wait for the review and use **Re-run failed
+jobs** on the release run, or, for Chrome only, run the workflow by hand with
+`stores` = `chrome` and **replace_pending_review** ticked: it cancels the
+pending review and submits the new version instead. Edge's API has no cancel
+call, so for Edge cancel in Partner Center or wait.
+
 ## One-time setup: secrets
 
 Add these under **Settings > Secrets and variables > Actions**. You can add

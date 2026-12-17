@@ -9,6 +9,10 @@
 #   CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN  OAuth client + refresh token
 #   CWS_PUBLISHER_ID                                     Developer Dashboard > Account
 #   CWS_EXTENSION_ID                                     the 32-letter item id
+# Optional:
+#   CWS_CANCEL_PENDING=true   cancel a submission still in review first, so this
+#                             package replaces it (the store refuses uploads
+#                             while an item is in review)
 set -euo pipefail
 zip_file="${1:?usage: $0 <package.zip>}"
 : "${CWS_CLIENT_ID:?missing}" "${CWS_CLIENT_SECRET:?missing}" "${CWS_REFRESH_TOKEN:?missing}"
@@ -31,6 +35,15 @@ if ! token="$(echo "$token_response" | jq -er .access_token)"; then
 fi
 echo "::add-mask::$token"
 auth=(-H "Authorization: Bearer $token")
+
+if [[ "${CWS_CANCEL_PENDING:-false}" == "true" ]]; then
+  echo "Current status:"
+  curl -fsS "${auth[@]}" "$api/v2/$item:fetchStatus" | jq '{submittedItemRevisionStatus, publishedItemRevisionStatus}'
+  echo "Cancelling the pending submission (if any) ..."
+  curl -fsS "${auth[@]}" -X POST -H "Content-Type: application/json" -d '{}' \
+    "$api/v2/$item:cancelSubmission" > /dev/null
+  echo "Cancelled."
+fi
 
 echo "Uploading $zip_file ..."
 upload="$(curl -sS "${auth[@]}" -X POST -T "$zip_file" "$api/upload/v2/$item:upload")"

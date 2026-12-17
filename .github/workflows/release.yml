@@ -20,6 +20,10 @@ on:
         description: "Stores to publish to (comma separated: chrome,edge,firefox)"
         default: "chrome,edge,firefox"
         required: true
+      replace_pending_review:
+        description: "Chrome only: cancel a submission still in review so this one replaces it"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -99,6 +103,7 @@ jobs:
           CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: foejeakhjndjjodhmcieiihikcdpciak
+          CWS_CANCEL_PENDING: ${{ github.event_name == 'workflow_dispatch' && inputs.replace_pending_review }}
         run: scripts/publish-chrome.sh dist/simple-suspender-chrome-*.zip
 
   edge:
