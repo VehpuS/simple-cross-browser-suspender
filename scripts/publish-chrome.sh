@@ -17,11 +17,18 @@ zip_file="${1:?usage: $0 <package.zip>}"
 api="https://chromewebstore.googleapis.com"
 item="publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
 
-token="$(curl -fsS https://oauth2.googleapis.com/token \
+token_response="$(curl -sS https://oauth2.googleapis.com/token \
   --data-urlencode "client_id=$CWS_CLIENT_ID" \
   --data-urlencode "client_secret=$CWS_CLIENT_SECRET" \
   --data-urlencode "refresh_token=$CWS_REFRESH_TOKEN" \
-  --data-urlencode "grant_type=refresh_token" | jq -er .access_token)"
+  --data-urlencode "grant_type=refresh_token")"
+if ! token="$(echo "$token_response" | jq -er .access_token)"; then
+  # Only Google's error code and description are printed, never the credentials.
+  echo "::error::Google OAuth token request failed: $(echo "$token_response" | jq -c '{error, error_description}' 2>/dev/null || echo 'unreadable response')"
+  echo "invalid_grant: the refresh token is expired, revoked, or was issued to a different OAuth client than CWS_CLIENT_ID."
+  echo "invalid_client: CWS_CLIENT_ID / CWS_CLIENT_SECRET are wrong. See PUBLISHING.md to regenerate."
+  exit 1
+fi
 echo "::add-mask::$token"
 auth=(-H "Authorization: Bearer $token")
 
