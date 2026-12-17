@@ -1,6 +1,6 @@
 {
     "name": "Simple Suspender",
-    "version": "1.1",
+    "version": "1.2",
     "manifest_version": 2,
     "description": "Suspend / unsuspend a tab, with minimal privacy concerns by design",
     "background": {
@@ -19,7 +19,8 @@
         "128": "icon128.png"
     },
     "permissions": [
-        "activeTab"
+        "activeTab",
+        "contextMenus"
     ],
     "browser_specific_settings": {
         "gecko": {
