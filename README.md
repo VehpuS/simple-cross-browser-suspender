@@ -1,6 +1,6 @@
 # Simple Cross Browser Suspender Extension
-<a href="https://chrome.google.com/webstore/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak" target="_blank"><img src="https://storage.googleapis.com/chrome-gcs-uploader.appspot.com/image/WlD8wC6g8khYWPJUsQceQkhXSlv1/UV4C4ybeBTsZt43U4xis.png" alt="Link to Chrome Web Store" /></a>
-<a href="https://addons.mozilla.org/en-US/firefox/addon/simple-suspender/" target="_blank"><img src="https://ffp4g1ylyit3jdyti1hqcvtb-wpengine.netdna-ssl.com/addons/files/2015/11/get-the-addon.png" alt="Link to Firefox Web Store" /></a>
+<a href="https://chromewebstore.google.com/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak" target="_blank"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/UV4C4ybeBTsZt43U4xis.png" alt="Link to Chrome Web Store" /></a>
+<a href="https://addons.mozilla.org/en-US/firefox/addon/simple-suspender/" target="_blank"><img src="https://extensionworkshop.com/assets/img/documentation/publish/get-the-addon-178x60px.dad84b42.png" alt="Link to Firefox Web Store" /></a>
 <a href="https://microsoftedge.microsoft.com/addons/detail/egjddmhmlkhjoclcmijopmjcnkohpdbh" target="_blank"><img src="https://user-images.githubusercontent.com/11660256/111323589-4f4c7c00-866a-11eb-80ff-da7de777d7c0.png" alt="Link to Edge Web Store" /></a>
 <a href="https://www.producthunt.com/posts/simple-suspender?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-simple-suspender" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=309577&theme=dark" alt="Simple Suspender - A multi browser tab suspender - safely and privately | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
 
@@ -11,8 +11,10 @@
 
 A cross-browser extension to suspend inactive / unused tabs by "hiding" them behind a static, generic browser error page. Basically to suspend https://moshe-gr.com, it will be redirected to https://localhost:0/#https://www.moshe-gr.com (try it ;) ).
 
+Click the toolbar button, or right-click a page and choose "Suspend / unsuspend tab", to suspend the current tab. Do the same on a suspended tab to bring it back.
+
 ## Store Links
-- [Chrome](https://chrome.google.com/webstore/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak)
+- [Chrome](https://chromewebstore.google.com/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak)
 - [Firefox](https://addons.mozilla.org/en-US/firefox/addon/simple-suspender/)
 - [Edge](https://microsoftedge.microsoft.com/addons/detail/simple-suspender/egjddmhmlkhjoclcmijopmjcnkohpdbh)
 
@@ -53,7 +55,7 @@ Looking to avoid another extension by an unknown developer (who can always chang
 
 - The API I'm using doesn't require running Javascript code on the web page in the tab - just to get a page's URL. This makes the abuse potential minimal, and is reflected in the extensions limited permissions.
 
-- Advanced features, if/when added, will be "opt in" via a separate installation (on stores if / when I upload them) and branch (or possibly repository) - to always provide a stable, simple, and secure base version.
+- New features are only added if they don't widen what the extension can see. The right-click menu (v1.2) only added the `contextMenus` permission, which gives no access to tabs or pages. Features that would need more access, such as "suspend all tabs" (which needs the `tabs` permission to read every tab's URL in the background), are deliberately left out.
 
 ## Folder layout
 
@@ -66,7 +68,7 @@ Looking to avoid another extension by an unknown developer (who can always chang
 
 ## Releases and verifying them
 
-Store releases are built and published by GitHub Actions straight from this repository, and the exact packages are attached to each [GitHub release](https://github.com/VehpuS/simple-cross-browser-suspender/releases). See [PUBLISHING.md](PUBLISHING.md) for how to release and how to check that a store's package matches the source.
+Store releases are built and published by GitHub Actions straight from this repository, and the exact packages are attached to each [GitHub release](https://github.com/VehpuS/simple-cross-browser-suspender/releases). Builds are reproducible: [`scripts/verify-package.sh`](scripts/verify-package.sh) compares a package downloaded from a store with the source in this repository. See [PUBLISHING.md](PUBLISHING.md) for how to release and how to run the check.
 
 ## Manual Installation (running from source)
 
@@ -101,7 +103,7 @@ Store releases are built and published by GitHub Actions straight from this repo
 
    1. If the URL doesn't work:
 
-      1. Got to the [Add-ons Manager page](about:addons).
+      1. Go to the [Add-ons Manager page](about:addons).
          <img src="https://raw.githubusercontent.com/VehpuS/simple-cross-browser-suspender/main/docs/mozilla_add_ons_and_themes.png" />
 
       2. Select the gear icon next to "Manage Your Extensions" and select "Debug Add-ons".
@@ -134,7 +136,7 @@ Store releases are built and published by GitHub Actions straight from this repo
 - Schedule code to run at a specific time in the future using the [alarm API](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/alarms).
 - Idle recognition via the [idle API](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/idle).
 
-#### Incompatabilies
+#### Incompatibilities
 
 - [By Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Chrome_incompatibilities).
 
