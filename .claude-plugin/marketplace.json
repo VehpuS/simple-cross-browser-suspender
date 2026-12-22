@@ -1,0 +1,20 @@
+{
+    "name": "simple-suspender",
+    "owner": {
+        "name": "VehpuS",
+        "url": "https://github.com/VehpuS"
+    },
+    "metadata": {
+        "description": "The Simple Suspender agent skill."
+    },
+    "plugins": [
+        {
+            "name": "suspend-tabs",
+            "source": "./",
+            "description": "Suspend and restore browser tabs by editing only their URL. Instructions only, no code.",
+            "version": "1.0.0",
+            "homepage": "https://github.com/VehpuS/simple-cross-browser-suspender",
+            "license": "MIT"
+        }
+    ]
+}

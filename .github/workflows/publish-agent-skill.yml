@@ -1,0 +1,77 @@
+# Checks the agent skill (skills/suspend-tabs/) and, when its version is new
+# on main, tags it skill-vX.Y.Z and attaches it to a GitHub release.
+# Separate from the extension's Release workflow, which only runs on v* tags.
+# No secrets are used here.
+name: Publish the agent skill
+
+on:
+  push:
+    branches: [main]
+    paths: ["skills/**", ".claude-plugin/**", ".github/workflows/publish-agent-skill.yml"]
+  pull_request:
+    paths: ["skills/**", ".claude-plugin/**", ".github/workflows/publish-agent-skill.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-agent-skill-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # needs the skill-v* tags
+          persist-credentials: false
+
+      - name: Check the version
+        id: version
+        run: |
+          version="$(sed -n 's/^  version: "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' skills/suspend-tabs/SKILL.md)"
+          if [[ -z "$version" ]]; then
+            echo "::error::SKILL.md has no metadata version"
+            exit 1
+          fi
+          if [[ "$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)" != "$version" ]]; then
+            echo "::error::marketplace.json and SKILL.md have different versions"
+            exit 1
+          fi
+          released=false
+          if git rev-parse -q --verify "refs/tags/skill-v$version" > /dev/null; then
+            released=true
+            if ! git diff --quiet "skill-v$version" HEAD -- skills/suspend-tabs; then
+              echo "::error::The skill changed but $version is already released. Raise its version."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "released=$released" >> "$GITHUB_OUTPUT"
+
+  release:
+    if: github.event_name == 'push' && needs.check.outputs.released == 'false'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag and release the skill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          tar -czf "suspend-tabs-skill-$VERSION.tar.gz" -C skills/suspend-tabs SKILL.md
+          # --latest=false keeps the extension's release as the repository's latest.
+          gh release create "skill-v$VERSION" "suspend-tabs-skill-$VERSION.tar.gz" \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "suspend-tabs agent skill $VERSION" \
+            --notes "Install with \`npx skills add VehpuS/simple-cross-browser-suspender\`, or copy skills/suspend-tabs/ into .claude/skills/."

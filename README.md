@@ -57,10 +57,20 @@ Looking to avoid another extension by an unknown developer (who can always chang
 
 - New features are only added if they don't widen what the extension can see. The right-click menu (v1.2) only added the `contextMenus` permission, which gives no access to tabs or pages. Features that would need more access, such as "suspend all tabs" (which needs the `tabs` permission to read every tab's URL in the background), are deliberately left out.
 
+## For AI agents
+
+[`skills/suspend-tabs/SKILL.md`](skills/suspend-tabs/SKILL.md) is an [agent skill](https://agentskills.io) that teaches AI agents to suspend and restore tabs with the same `https://localhost:0/#` prefix. It is instructions only, and doesn't need the extension. It is for agents that drive your own browser; sandboxed cloud browsers may refuse localhost addresses. Any of these installs it:
+
+- Copy the `skills/suspend-tabs` folder into `.claude/skills/`.
+- Run `npx skills add VehpuS/simple-cross-browser-suspender`.
+- In Claude Code, run `/plugin marketplace add VehpuS/simple-cross-browser-suspender`, then `/plugin install suspend-tabs@simple-suspender`.
+- From a URL: `https://vehpus.github.io/.well-known/agent-skills/suspend-tabs/SKILL.md`.
+
 ## Folder layout
 
 - `manifest-v3/` - the build for Chrome and Edge.
 - `manifest-v2/` - the build for Firefox.
+- `skills/` - the agent skill.
 
 ## Known issues
 

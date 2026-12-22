@@ -44,6 +44,17 @@ jobs** on the release run, or, for Chrome only, run the workflow by hand with
 pending review and submits the new version instead. Edge's API has no cancel
 call, so for Edge cancel in Partner Center or wait.
 
+## Releasing the agent skill
+
+The skill in `skills/suspend-tabs/` has its own version, separate from the
+extension's. To release a change, raise the version in both `SKILL.md` and
+`.claude-plugin/marketplace.json` and merge to `main`: the **Publish the agent
+skill** workflow tags it `skill-vX.Y.Z` and makes a GitHub release. Nothing is
+sent to the browser stores.
+[VehpuS.github.io](https://github.com/VehpuS/VehpuS.github.io) picks the new
+version up from `main` in its daily build and serves it under
+`/.well-known/agent-skills/`.
+
 ## One-time setup: secrets
 
 Add these under **Settings > Secrets and variables > Actions**. You can add
