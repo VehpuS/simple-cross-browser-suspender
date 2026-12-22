@@ -17,6 +17,7 @@ Click the toolbar button, or right-click a page and choose "Suspend / unsuspend 
 - [Chrome](https://chromewebstore.google.com/detail/simple-suspender/foejeakhjndjjodhmcieiihikcdpciak)
 - [Firefox](https://addons.mozilla.org/en-US/firefox/addon/simple-suspender/)
 - [Edge](https://microsoftedge.microsoft.com/addons/detail/simple-suspender/egjddmhmlkhjoclcmijopmjcnkohpdbh)
+- [Privacy policy](PRIVACY.md): the extension collects no data.
 
 ## Background
 
